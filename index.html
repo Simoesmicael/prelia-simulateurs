@@ -668,8 +668,7 @@ const auto=()=>{
 const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
 const teamRender=()=>{
 $("tm-sample").hidden=!TEAM.some(m=>m.x);
-$("team").innerHTML=TEAM.map((m,i)=>`<div class="mem"><div class="av" aria-hidden="true">${esc(ini(m.n||"?"))}</div><div><h3>${esc(m.n)}</h3><p>${esc(m.r)}</p>${m.s?`<p>${esc(m.s)}</p>`:""}${m.t?`<p class="tel">${esc(m.t)}</p>`:""}${m.e?`<p class="tel">${esc(m.e)}</p>`:""}<button class="btn2" data-pick="${i}">Contacter</button></div></div>`).join("")+
-  `<div class="mem"><div class="av" style="background:var(--gl);color:#003543" aria-hidden="true">P</div><div><h3>Accueil PRELIA</h3><p>Du lundi au vendredi, 9 h – 19 h</p><p class="tel">01 84 60 00 00</p><p class="tel">${MAIL}</p></div></div>`;
+$("team").innerHTML=TEAM.map((m,i)=>`<div class="mem"><div class="av" aria-hidden="true">${esc(ini(m.n||"?"))}</div><div><h3>${esc(m.n)}</h3><p>${esc(m.r)}</p>${m.s?`<p>${esc(m.s)}</p>`:""}${m.t?`<p class="tel">${esc(m.t)}</p>`:""}${m.e?`<p class="tel">${esc(m.e)}</p>`:""}<button class="btn2" data-pick="${i}">Contacter</button></div></div>`).join("");
 const cur=$("ct-cons").value;$("ct-cons").innerHTML=`<option>Peu importe</option>`+TEAM.map(m=>`<option>${esc(m.n)}</option>`).join("");if(TEAM.some(m=>m.n===cur))$("ct-cons").value=cur;
 };teamRender();
 $("form").addEventListener("submit",e=>{e.preventDefault();
