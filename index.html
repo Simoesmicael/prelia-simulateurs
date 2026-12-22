@@ -164,6 +164,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--nav
 .adnews small{display:block;color:var(--mut)}
 .chg{color:var(--mag);font-weight:700}
 .foot a{color:var(--mut)}
+.consent{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;margin-top:14px;font-size:14px;color:var(--mut);cursor:pointer}
+.consent input{width:20px;height:20px;margin:2px 0 0;accent-color:#d09f26}
+.sent{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.sent .ok{width:48px;height:48px;border-radius:50%;background:var(--gl);color:#003543;display:grid;place-items:center;font-size:24px;font-weight:800}
 .spaces{display:flex;gap:8px;flex-wrap:wrap}
 .spaces a{color:#f4c96c;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #c2973b;border-radius:10px;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center}
 .spaces a.pt{background:var(--gl);color:#003543;border-color:transparent}
@@ -389,12 +393,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div class="f"><label for="ct-cr">Créneau de rappel</label><select id="ct-cr"><option>Matin (9 h – 12 h)</option><option>Midi (12 h – 14 h)</option><option>Après-midi (14 h – 18 h)</option><option>Soir (18 h – 20 h)</option></select></div>
       </div>
       <div class="f" style="margin-top:14px"><label for="ct-msg">Message</label><textarea id="ct-msg" rows="6"></textarea></div>
+      <input type="text" id="ct-hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="consent" for="ct-ok-rgpd"><input type="checkbox" id="ct-ok-rgpd"> <span>J'accepte que PRELIA utilise ces informations pour me recontacter au sujet de mon projet. Elles ne sont ni revendues ni utilisées à d'autres fins.</span></label>
       <p class="hint" id="ct-err" style="color:var(--err)"></p>
-      <div class="acts"><button type="submit">Préparer ma demande</button><button type="button" class="btn2" id="ct-sim">Joindre ma dernière simulation</button></div>
+      <div class="acts"><button type="submit" id="ct-go">Envoyer ma demande</button><button type="button" class="btn2" id="ct-sim">Joindre ma dernière simulation</button></div>
     </form>
     <div class="pan" id="ct-out">
       <h2>Votre demande</h2>
-      <p class="hint">Remplissez le formulaire : le récapitulatif apparaîtra ici, prêt à être copié ou envoyé par e-mail à votre conseiller.</p>
+      <p class="hint">Votre demande est envoyée directement par e-mail au conseiller que vous choisissez. Il vous rappelle sur le créneau indiqué, en général sous 24 heures ouvrées.</p>
     </div>
   </div>
 </section>
@@ -501,7 +507,7 @@ let TEAM=[
   {n:"Léa Petit",r:"Conseillère crédit consommation et auto",s:"Prêts personnels jusqu'à 100 000 €",t:"01 84 60 00 03"},
   {n:"Hugo Moreau",r:"Chargé d'assurance emprunteur",s:"Délégation et changement d'assurance",t:"01 84 60 00 04"}
 ].map((m,i)=>Object.assign({id:"m"+(i+1),o:i+1,e:"",x:true},m));
-const MAIL="contact@prelia.fr";
+const MAIL="contact@prelia.eu";
 const LEX=[
 ["Amortissement","Part de chaque mensualité qui rembourse le capital emprunté. Au début du prêt, elle est faible et les intérêts dominent."],
 ["Apport personnel","Somme que vous investissez vous-même dans le projet. Les banques attendent souvent qu'il couvre au moins les frais de notaire et de garantie, soit environ 10 % du prix."],
@@ -688,16 +694,39 @@ const IC_T='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 $("team").innerHTML=TEAM.map((m,i)=>`<article class="mem"><div class="mh"><div class="av" aria-hidden="true">${esc(ini(m.n||"?").toUpperCase())}</div></div><div class="mb"><h3>${esc(m.n)}</h3>${m.r?`<p class="role">${esc(m.r).replace(/(\d) (?=[\d€])/g,"$1&nbsp;")}</p>`:""}${m.s?`<p class="spec">${esc(m.s).replace(/(\d) (?=[\d€])/g,"$1&nbsp;")}</p>`:""}${m.t||m.e?`<ul class="co">${m.t?`<li class="tel">${IC_T}<a href="tel:${esc(m.t.replace(/[^+0-9]/g,""))}">${esc(m.t)}</a></li>`:""}${m.e?`<li>${IC_M}<a href="mailto:${esc(m.e)}">${esc(m.e)}</a></li>`:""}</ul>`:""}<div class="mf"><button class="btn2" data-pick="${i}">Prendre rendez-vous</button></div></div></article>`).join("");
 const cur=$("ct-cons").value;$("ct-cons").innerHTML=`<option>Peu importe</option>`+TEAM.map(m=>`<option>${esc(m.n)}</option>`).join("");if(TEAM.some(m=>m.n===cur))$("ct-cons").value=cur;
 };teamRender();
-$("form").addEventListener("submit",e=>{e.preventDefault();
-  const v=id=>$(id).value.trim();
-  if(!v("ct-nom")||!v("ct-tel")){$("ct-err").textContent="Indiquez au moins votre nom et votre téléphone.";return}
-  $("ct-err").textContent="";
-  const txt=`Demande de rappel PRELIA\nNom : ${v("ct-nom")}\nTéléphone : ${v("ct-tel")}\nE-mail : ${v("ct-mail")||"non renseigné"}\nProjet : ${v("ct-pj")}\nConseiller : ${v("ct-cons")}\nCréneau : ${v("ct-cr")}\n\n${v("ct-msg")}`;
-  const out=$("ct-out");
-  out.innerHTML=`<h2>Votre demande est prête</h2><p class="hint">Copiez-la ou ouvrez votre messagerie pour l'envoyer à <b>${MAIL}</b>. Vous pouvez aussi nous appeler au 01 84 60 00 00.</p><div class="recap"></div><div class="acts"><button id="ct-copy">Copier la demande</button><a class="btn btn2" id="ct-mailto">Ouvrir ma messagerie</a></div><p class="hint" id="ct-ok"></p>`;
+const okMail=x=>/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(x||"");
+const recap=(txt,to,title,intro)=>{const out=$("ct-out");
+  out.innerHTML=`<h2>${title}</h2><p class="hint">${intro}</p><div class="recap"></div><div class="acts"><button id="ct-copy">Copier la demande</button><a class="btn btn2" id="ct-mailto">Ouvrir ma messagerie</a></div><p class="hint" id="ct-ok"></p>`;
   out.querySelector(".recap").textContent=txt;
-  $("ct-mailto").href=`mailto:${MAIL}?subject=${encodeURIComponent("Demande de rappel – "+v("ct-pj"))}&body=${encodeURIComponent(txt)}`;
-  $("ct-copy").onclick=()=>navigator.clipboard.writeText(txt).then(()=>$("ct-ok").textContent="Demande copiée.",()=>$("ct-ok").textContent="Copie impossible ici : sélectionnez le texte ci-dessus.");
+  $("ct-mailto").href=`mailto:${to}?subject=${encodeURIComponent("Demande de rappel PRELIA")}&body=${encodeURIComponent(txt)}`;
+  $("ct-copy").onclick=()=>navigator.clipboard.writeText(txt).then(()=>$("ct-ok").textContent="Demande copiée.",()=>$("ct-ok").textContent="Copie impossible ici : sélectionnez le texte ci-dessus.")};
+$("form").addEventListener("submit",async e=>{e.preventDefault();
+  const v=id=>$(id).value.trim(), err=t=>{$("ct-err").textContent=t};
+  if(v("ct-hp"))return;
+  if(!v("ct-nom"))return err("Indiquez votre nom.");
+  if(v("ct-tel").replace(/\D/g,"").length<9)return err("Indiquez un numéro de téléphone valide.");
+  if(v("ct-mail")&&!okMail(v("ct-mail")))return err("L'adresse e-mail ne semble pas valide.");
+  if(!$("ct-ok-rgpd").checked)return err("Cochez la case d'accord pour que nous puissions vous recontacter.");
+  err("");
+  const adv=TEAM.find(m=>m.n===v("ct-cons")), to=adv&&okMail(adv.e)?adv.e:MAIL, who=adv?adv.n:"un conseiller PRELIA";
+  const txt=`Demande de rappel PRELIA\nNom : ${v("ct-nom")}\nTéléphone : ${v("ct-tel")}\nE-mail : ${v("ct-mail")||"non renseigné"}\nProjet : ${v("ct-pj")}\nConseiller : ${v("ct-cons")}\nCréneau : ${v("ct-cr")}\n\n${v("ct-msg")}`;
+  const data={"Nom":v("ct-nom"),"Téléphone":v("ct-tel"),"E-mail":v("ct-mail")||"non renseigné","Projet":v("ct-pj"),"Conseiller souhaité":v("ct-cons"),"Créneau de rappel":v("ct-cr"),"Message":v("ct-msg")||"(aucun)",
+    _subject:`Demande de rappel – ${v("ct-pj")} – ${v("ct-nom")}`,_template:"table",_captcha:"false"};
+  if(v("ct-mail"))data._replyto=v("ct-mail");
+  if(to!==MAIL)data._cc=MAIL;
+  const btn=$("ct-go");btn.disabled=true;btn.textContent="Envoi en cours…";
+  try{
+    const r=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!(j.success===true||j.success==="true"))throw new Error("refus");
+    $("ct-out").innerHTML=`<div class="sent"><span class="ok" aria-hidden="true">✓</span><div><h2>Demande envoyée</h2><p></p><p class="hint">Un récapitulatif a été transmis à notre équipe. Pensez à garder votre téléphone à portée de main.</p></div></div>`;
+    $("ct-out").querySelector(".sent p").textContent=`Merci ${v("ct-nom")}. ${who} vous rappelle au ${v("ct-tel")}, créneau ${v("ct-cr").toLowerCase()}.`;
+    $("form").reset();
+  }catch(_){
+    recap(txt,to,"Votre demande est prête","L'envoi automatique n'a pas fonctionné depuis cette page. Copiez la demande ou ouvrez votre messagerie pour l'envoyer à <b>"+esc(to)+"</b>.");
+  }
+  btn.disabled=false;btn.textContent="Envoyer ma demande";
+  $("ct-out").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 $("ct-sim").onclick=()=>{const m=$("ct-msg");if(last&&!m.value.includes(last))m.value=(m.value?m.value+"\n\n":"")+last;m.focus()};
 
