@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PRELIA</string>
+    <string name="title_activity_main">PRELIA</string>
+    <string name="package_name">eu.prelia.simulateurs</string>
+    <string name="custom_url_scheme">eu.prelia.simulateurs</string>
+</resources>

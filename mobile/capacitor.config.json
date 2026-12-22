@@ -1,0 +1,12 @@
+{
+  "appId": "eu.prelia.simulateurs",
+  "appName": "PRELIA",
+  "webDir": "www",
+  "backgroundColor": "#003543",
+  "ios": {"contentInset": "always", "backgroundColor": "#003543"},
+  "android": {"backgroundColor": "#003543"},
+  "plugins": {
+    "SplashScreen": {"launchShowDuration": 1200, "backgroundColor": "#003543", "showSpinner": false},
+    "StatusBar": {"style": "DARK", "backgroundColor": "#003543", "overlaysWebView": false}
+  }
+}

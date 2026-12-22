@@ -1,0 +1,25 @@
+{
+  "name": "prelia-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application mobile PRELIA (iOS et Android) construite avec Capacitor à partir du site.",
+  "scripts": {
+    "web": "node copy-web.js",
+    "sync": "node copy-web.js && npx cap sync",
+    "ios": "node copy-web.js && npx cap sync ios && npx cap open ios",
+    "android": "node copy-web.js && npx cap sync android && npx cap open android",
+    "assets": "npx capacitor-assets generate --iconBackgroundColor '#003543' --splashBackgroundColor '#003543' --iconBackgroundColorDark '#003543' --splashBackgroundColorDark '#003543'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/share": "^7.0.4",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}

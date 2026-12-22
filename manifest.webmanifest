@@ -1,0 +1,16 @@
+{
+  "name": "PRELIA – Simulateurs de crédit",
+  "short_name": "PRELIA",
+  "description": "Capacité d'emprunt, prêt immobilier, regroupement de crédits, prêt consommation et auto, avec les conseillers PRELIA.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#003543",
+  "theme_color": "#003543",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
