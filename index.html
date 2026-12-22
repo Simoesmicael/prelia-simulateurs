@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRELIA Simulateurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Marcellus&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a broker's money tool, clear and trustworthy
+   IDEA a bank's rate sheet and loan offer, printed each month, that you can fill in
+   PICTURE the live result drawn large in a navy offer card: market vs PRELIA bars, before/after for the buy-back
+   COLOUR PRELIA brand: deep teal #003543 band and cards, gold #d09f26 / #f4c96c for the PRELIA gain, light cream panels
+   TYPE Cinzel (logo) + Marcellus titles + Montserrat text, after the PRELIA logo
+   LAYOUT navy band with tabs; each tab: title, then inputs left / sticky result right; phone: result above inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#00222b);--ink:light-dark(#0b2b35,#f3efe0);--mut:light-dark(#4e6670,#a9bcc1);--pan:light-dark(#fbf9f0,#062e39);--line:light-dark(#e6dec4,#1f5563);--navy:light-dark(#003543,#004252);--mag:light-dark(#8a6510,#f4c96c);--gold:#d09f26;--gl:linear-gradient(90deg,#c2973b,#e5ba5d 55%,#f4c96c);--ok:light-dark(#0a7d4f,#3ccf8e);--warn:light-dark(#b45309,#f5a524);--err:light-dark(#b3261e,#ff8a80);--field:light-dark(#ffffff,#001a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Montserrat",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Marcellus",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.1}
+h1{font-size:clamp(30px,4vw,44px);margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--mag)}
+.top{background:#003543;border-bottom:1px solid #c2973b;color:#fff;position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px max(4vw,16px) 0;max-width:1320px;margin:auto}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.logo img{height:52px;width:auto;display:block}
+.logo b{display:block;font:600 30px/1 "Cinzel",Georgia,serif;letter-spacing:.08em;background:linear-gradient(180deg,#f4c96c,#ffffd0 45%,#d09f26);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:11px;letter-spacing:.28em;margin-top:4px;color:#fff}
+.maj{font-size:13px;opacity:.85;margin-left:auto}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px max(4vw,16px) 0;max-width:1320px;margin:auto;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:500;font-size:15px;opacity:.85}
+.tabs a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.tabs a.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 #d09f26;opacity:1;font-weight:700}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+main{max-width:1320px;margin:auto;padding:28px max(4vw,16px) 56px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--mut);max-width:70ch;margin-bottom:22px}
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.res{position:sticky;top:120px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pan+.pan{margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+label{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:5px}
+.f{position:relative}
+.f input,.f select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.w{position:relative;display:block}.f .u{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-size:15px}
+.f input{padding-right:46px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{margin:0;flex:1 1 60px}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer;font-weight:600;min-height:44px}
+.seg input:checked+span{background:#003543;color:#f4c96c;border-color:#003543}
+.seg input:focus-visible+span{outline:3px solid var(--mag);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--gl);color:#003543;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn2{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn2:hover{border-color:var(--ink)}
+.offer{background:#003543;color:#fff;border:1px solid #c2973b;border-radius:16px;padding:22px}
+.offer .k{font-size:14px;opacity:.85}
+.big{font-size:clamp(40px,6vw,64px);white-space:nowrap}
+.gain{color:#f4c96c}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px}
+.row:last-child{border:0}
+.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{margin:16px 0 6px}
+.bl{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;white-space:nowrap;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bt{height:22px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:6px;background:#7fa6b0;transition:width .4s}
+.bt i.m{background:var(--gl)}
+.bl b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stk{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.stk i{display:block;height:100%;transition:width .4s}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.9}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.gauge{position:relative;height:30px;background:rgba(255,255,255,.12);border-radius:8px;margin:14px 0 26px}
+.gauge i{position:absolute;top:0;bottom:0;left:0;border-radius:8px}
+.gauge .lim{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff}
+.gauge .lim span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sel td{background:color-mix(in srgb,var(--mag) 10%,transparent);font-weight:700}
+tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--navy) 8%,transparent)}
+.scroll{overflow-x:auto}
+.cr td input,.cr td select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
+.cr td{padding:6px 4px;vertical-align:middle}.cr td:first-child{width:9.5em}
+.x{background:transparent;color:var(--mut);border:1px solid var(--line);padding:0;width:44px;justify-content:center}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk li:last-child{border:0}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;margin-top:1px}
+.dot.ok{background:var(--ok)}.dot.wa{background:var(--warn)}
+.chk small{display:block;color:var(--mut);font-size:14px}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ring{width:84px;height:84px;flex:none}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.mem{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.av{width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:22px "Marcellus",Georgia,serif;color:#f4c96c;border:2px solid #c2973b}
+.mem p{font-size:14px;color:var(--mut);margin:2px 0}
+.mem .tel{white-space:nowrap;color:var(--ink);font-weight:500}
+.mem button{margin-top:8px;padding:8px 12px;font-size:14px}
+.sample{font-size:13px;color:var(--mut);margin:10px 0 0}
+.lex{columns:2 340px;column-gap:32px}
+.lex dt{font:18px "Marcellus",Georgia,serif;color:var(--ink);margin-top:14px;break-after:avoid}
+.lex dd{margin:2px 0 0;color:var(--mut);break-inside:avoid}
+.search{max-width:420px;margin-bottom:12px}
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.rate{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:var(--field)}
+.rate.on{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag)}
+.rate small{display:block;color:var(--mut);font-size:13px}
+.rate b{font:600 18px "Montserrat",sans-serif}
+.rate em{display:block;font-style:normal;color:var(--mag);font-weight:700;font-size:14px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.recap{white-space:pre-wrap;background:var(--field);border:1px dashed var(--line);border-radius:10px;padding:14px;font-size:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.foot{border-top:1px solid var(--line);padding:22px max(4vw,16px);color:var(--mut);font-size:13px;max-width:1320px;margin:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.chips button{background:var(--field);color:var(--ink);border:1px solid var(--line);font-weight:600;padding:8px 14px}
+.chips button.on{background:#003543;color:#f4c96c;border-color:#003543}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.art{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.art.une{grid-column:1/-1;background:#003543;color:#fff;border-color:#c2973b;padding:26px}
+.art.une h2{font-size:clamp(24px,3vw,34px);color:#fff}
+.art.une p,.art.une .meta{color:#d8e3e6}
+.art.une a{color:#f4c96c}
+.art h2{font-size:21px;margin:0}
+.art p{margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.tag{background:var(--gl);color:#003543;font-weight:700;border-radius:20px;padding:2px 10px;font-size:12px}
+.src{margin-top:auto;font-size:14px}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.badge.wa{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.adt{width:100%}
+.adt td{padding:6px 4px;vertical-align:middle}
+.adt input{width:100%;max-width:9em;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px;text-align:right}
+.adt input:disabled,.f input:disabled{opacity:.6}
+.step{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.step button{width:40px;min-height:44px;padding:0;justify-content:center;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.diff{color:var(--mag);font-weight:700}
+.adnews li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.adnews{list-style:none;padding:0;margin:0}
+.adnews small{display:block;color:var(--mut)}
+.chg{color:var(--mag);font-weight:700}
+.foot a{color:var(--mut)}
+.spaces{display:flex;gap:8px;flex-wrap:wrap}
+.spaces a{color:#f4c96c;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #c2973b;border-radius:10px;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center}
+.spaces a.pt{background:var(--gl);color:#003543;border-color:transparent}
+.spaces a:hover{border-color:#f4c96c}
+.tm{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--field)}
+.tm .grid2{gap:10px 12px}
+.tm .acts{margin-top:10px}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.maj{margin-left:0;width:100%}.rates{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}.bl{grid-template-columns:auto minmax(40px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.bt i,.stk i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#capacite"><img src="griffin.png" alt="" width="67" height="52"><span><b>PRELIA</b><small>COURTIER EN PRÊTS</small></span></a>
+    <span class="maj" id="maj"></span>
+    <nav class="spaces" aria-label="Espaces sécurisés"><a href="https://www.prelia-credit.eu/espace-client" target="_blank" rel="noopener">Espace client</a><a class="pt" href="https://www.prelia-credit.eu/espace-partenaire" target="_blank" rel="noopener">Espace partenaire</a></nav>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#capacite">Capacité d'emprunt</a>
+    <a href="#immobilier">Prêt immobilier</a>
+    <a href="#regroupement">Regroupement de crédits</a>
+    <a href="#conso">Prêt consommation</a>
+    <a href="#auto">Prêt auto</a>
+    <a href="#actualites">Actualités</a>
+    <a href="#equipe">Équipe et contact</a>
+    <a href="#lexique">Lexique</a>
+  </nav>
+</header>
+
+<main>
+<!-- CAPACITÉ -->
+<section class="view" id="v-capacite">
+  <h1>Combien pouvez-vous emprunter ?</h1>
+  <p class="lead">Calcul selon la règle du HCSF : 35 % d'endettement maximum, assurance comprise, sur 25 ans au plus.</p>
+  <div class="calc">
+    <div>
+      <div class="pan">
+        <h2>Vos revenus et charges</h2>
+        <div class="grid2">
+          <div class="f"><label for="c-r1">Revenu net mensuel, emprunteur 1</label><input id="c-r1" data-k="r1" type="number" min="0" step="50"><span class="u">€</span></div>
+          <div class="f"><label for="c-r2">Revenu net mensuel, emprunteur 2</label><input id="c-r2" data-k="r2" type="number" min="0" step="50"><span class="u">€</span></div>
+          <div class="f"><label for="c-rl">Loyers perçus par mois</label><input id="c-rl" data-k="rl" type="number" min="0" step="50"><span class="u">€</span><div class="hint">Retenus à 70 % par les banques</div></div>
+          <div class="f"><label for="c-ch">Crédits en cours, par mois</label><input id="c-ch" data-k="ch" type="number" min="0" step="10"><span class="u">€</span></div>
+          <div class="f"><label for="c-app">Apport personnel</label><input id="c-app" data-k="capp" type="number" min="0" step="1000"><span class="u">€</span></div>
+          <div class="f"><label for="c-ass">Taux d'assurance emprunteur</label><input id="c-ass" data-k="cass" type="number" min="0" max="1.5" step="0.01"><span class="u">%</span></div>
+        </div>
+      </div>
+      <div class="pan">
+        <h2>Durée du prêt</h2>
+        <div class="seg" id="c-dur"></div>
+      </div>
+    </div>
+    <div class="res">
+      <div class="offer">
+        <div class="k">Capacité d'emprunt avec PRELIA</div>
+        <div class="big" id="c-cap"></div>
+        <div class="k" id="c-capm"></div>
+        <div class="gauge" id="c-gauge"></div>
+        <div class="row"><span>Mensualité maximale</span><b id="c-mmax"></b></div>
+        <div class="row"><span>Taux PRELIA retenu</span><b id="c-tx"></b></div>
+        <div class="row"><span>Budget immobilier estimé, frais inclus</span><b id="c-bud"></b></div>
+        <div class="row"><span>Reste à vivre après crédit</span><b id="c-rav"></b></div>
+      </div>
+      <div class="acts"><button id="c-go">Simuler ce projet immobilier</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMMOBILIER -->
+<section class="view" id="v-immobilier">
+  <h1>Simulateur de prêt immobilier</h1>
+  <p class="lead">Indiquez le prix du bien, ajustez les frais de notaire et comparez le taux du marché au taux obtenu par PRELIA.</p>
+  <div class="calc">
+    <div>
+      <div class="pan">
+        <h2>Le projet</h2>
+        <div class="grid2">
+          <div class="f"><label for="i-prix">Prix du bien en vente</label><input id="i-prix" data-k="prix" type="number" min="0" step="1000"><span class="u">€</span></div>
+          <div class="f"><label for="i-etat">Type de bien</label><select id="i-etat" data-k="etat"><option value="ancien">Ancien</option><option value="neuf">Neuf (VEFA)</option></select></div>
+          <div class="f"><label for="i-not">Frais de notaire estimés</label><input id="i-not" data-k="notpct" type="number" min="0" max="12" step="0.1"><span class="u">%</span><div class="hint"><span id="i-note"></span> · <a href="#" id="i-notr">rétablir l'estimation</a></div></div>
+          <div class="f"><label for="i-trav">Travaux</label><input id="i-trav" data-k="trav" type="number" min="0" step="1000"><span class="u">€</span></div>
+          <div class="f"><label for="i-gar">Garantie et frais de dossier</label><input id="i-gar" data-k="gar" type="number" min="0" max="3" step="0.1"><span class="u">%</span></div>
+          <div class="f"><label for="i-app">Apport personnel</label><input id="i-app" data-k="iapp" type="number" min="0" step="1000"><span class="u">€</span></div>
+          <div class="f"><label for="i-ass">Assurance emprunteur</label><input id="i-ass" data-k="iass" type="number" min="0" max="1.5" step="0.01"><span class="u">%</span></div>
+        </div>
+      </div>
+      <div class="pan">
+        <h2>Taux du marché ce mois-ci</h2>
+        <div class="seg" id="i-dur"></div>
+        <div class="rates" id="i-rates"></div>
+        <p class="note">Taux moyens hors assurance. En rose, le taux PRELIA négocié auprès de nos partenaires.</p>
+      </div>
+    </div>
+    <div class="res">
+      <div class="offer">
+        <div class="k">Économie potentielle avec PRELIA</div>
+        <div class="big gain" id="i-eco"></div>
+        <div class="k" id="i-ecom"></div>
+        <div class="bars" id="i-bars"></div>
+        <div class="row"><span>Montant à financer</span><b id="i-mt"></b></div>
+        <div class="row"><span>dont frais de notaire</span><b id="i-ntv"></b></div>
+        <div class="row"><span>Mensualité au taux du marché</span><b id="i-mm"></b></div>
+        <div class="row"><span>Mensualité PRELIA, assurance comprise</span><b id="i-mp"></b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc" style="margin-top:28px">
+    <div class="pan">
+      <h2>Analyse de votre dossier</h2>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="f"><label for="a-pro">Situation professionnelle</label><select id="a-pro" data-k="pro"><option value="cdi">CDI hors période d'essai</option><option value="fonc">Fonctionnaire</option><option value="ind3">Indépendant, plus de 3 ans</option><option value="essai">CDI en période d'essai</option><option value="cdd">CDD ou intérim</option><option value="ind">Indépendant, moins de 3 ans</option></select></div>
+        <div class="f"><label for="a-enf">Enfants à charge</label><input id="a-enf" data-k="enf" type="number" min="0" max="10" step="1"></div>
+        <div class="f"><label for="a-ep">Épargne restante après l'achat</label><input id="a-ep" data-k="epr" type="number" min="0" step="500"><span class="u">€</span></div>
+      </div>
+      <p class="hint">Revenus et charges repris de l'onglet Capacité d'emprunt.</p>
+    </div>
+    <div class="pan">
+      <div class="verdict"><svg class="ring" id="a-ring" viewBox="0 0 84 84"></svg><div><h2 id="a-tit" style="margin:0"></h2><p class="hint" id="a-sub"></p></div></div>
+      <ul class="chk" id="a-list"></ul>
+      <div class="acts"><button id="i-contact">Prendre contact avec un conseiller</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- REGROUPEMENT -->
+<section class="view" id="v-regroupement">
+  <h1>Regroupement de crédits</h1>
+  <p class="lead">Inscrivez vos crédits en cours, puis déplacez le curseur de durée : la nouvelle mensualité et le gain mensuel se recalculent aussitôt.</p>
+  <div class="calc">
+    <div>
+      <div class="pan">
+        <h2>Vos crédits en cours</h2>
+        <div class="scroll"><table class="cr stack" id="r-tab"><thead><tr><th>Type</th><th>Mensualité €</th><th>Durée restante (mois)</th><th>Capital restant dû €</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="acts"><button class="btn2" id="r-add">Ajouter un crédit</button></div>
+      </div>
+      <div class="pan">
+        <div class="grid2">
+          <div class="f"><label for="r-tre">Trésorerie supplémentaire</label><input id="r-tre" data-k="treso" type="number" min="0" step="500"><span class="u">€</span></div>
+          <div class="f"><label for="r-fr">Frais estimés (IRA, dossier, garantie)</label><input id="r-fr" data-k="rfr" type="number" min="0" max="10" step="0.5"><span class="u">%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="res">
+      <div class="offer">
+        <div class="k">Gain mensuel après rachat</div>
+        <div class="big gain" id="r-gain"></div>
+        <div class="k" id="r-gainp"></div>
+        <label for="r-dur" style="color:#fff;margin-top:14px">Durée du nouveau prêt : <b id="r-durl"></b></label>
+        <input id="r-dur" data-k="rdur" type="range" min="12" max="300" step="12">
+        <div class="bars" id="r-bars"></div>
+        <div class="row"><span>Capital regroupé</span><b id="r-cap"></b></div>
+        <div class="row"><span>Taux du regroupement</span><b id="r-tx"></b></div>
+        <div class="row"><span>Endettement avant / après</span><b id="r-end"></b></div>
+        <div class="row"><span>Coût total restant avant / après</span><b id="r-cout"></b></div>
+      </div>
+      <p class="note" id="r-warn"></p>
+    </div>
+  </div>
+  <div class="pan" style="margin-top:24px">
+    <h2>Selon la durée choisie</h2>
+    <div class="scroll"><table id="r-sens"><thead><tr><th>Durée</th><th class="n">Mensualité</th><th class="n">Gain par mois</th><th class="n">Coût total</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- CONSO -->
+<section class="view" id="v-conso">
+  <h1>Prêt à la consommation jusqu'à 100 000 €</h1>
+  <p class="lead">Depuis le 20 novembre 2026, la nouvelle directive européenne sur le crédit à la consommation (UE 2023/2225) porte le plafond de 75 000 € à 100 000 €, avec une étude de solvabilité renforcée et un délai de rétractation de 14 jours.</p>
+  <div class="calc">
+    <div class="pan">
+      <h2>Votre projet</h2>
+      <div class="f" style="margin-bottom:6px"><label for="k-mt">Montant emprunté</label><input id="k-mt" data-k="kmt" type="number" min="1000" max="100000" step="500"><span class="u">€</span></div>
+      <input type="range" data-k="kmt" min="1000" max="100000" step="500" aria-label="Montant emprunté">
+      <div class="f" style="margin:12px 0 6px"><label for="k-mo">Durée</label><input id="k-mo" data-k="kmo" type="number" min="6" max="120" step="6"><span class="u">mois</span></div>
+      <input type="range" data-k="kmo" min="6" max="120" step="6" aria-label="Durée en mois">
+      <div class="f" style="margin-top:12px"><label for="k-obj">Objet du prêt</label><select id="k-obj" data-k="kobj"><option>Travaux</option><option>Projet personnel</option><option>Mariage, événement</option><option>Études</option><option>Équipement de la maison</option></select></div>
+      <h3 style="margin-top:20px">Barème du mois par montant</h3>
+      <div class="scroll"><table id="k-bar"><thead><tr><th>Montant</th><th class="n">TAEG marché</th><th class="n">TAEG PRELIA</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="res" id="k-res"></div>
+  </div>
+</section>
+
+<!-- AUTO -->
+<section class="view" id="v-auto">
+  <h1>Prêt automobile</h1>
+  <p class="lead">Neuf, occasion ou électrique : calculez votre mensualité et ce que vous économisez avec PRELIA.</p>
+  <div class="calc">
+    <div class="pan">
+      <h2>Le véhicule</h2>
+      <div class="seg" id="v-typ" style="margin-bottom:14px"></div>
+      <div class="grid2">
+        <div class="f"><label for="v-px">Prix du véhicule</label><input id="v-px" data-k="vpx" type="number" min="1000" step="500"><span class="u">€</span></div>
+        <div class="f"><label for="v-ap">Apport ou reprise</label><input id="v-ap" data-k="vap" type="number" min="0" step="500"><span class="u">€</span></div>
+      </div>
+      <div class="f" style="margin:12px 0 6px"><label for="v-mo">Durée</label><input id="v-mo" data-k="vmo" type="number" min="12" max="84" step="6"><span class="u">mois</span></div>
+      <input type="range" data-k="vmo" min="12" max="84" step="6" aria-label="Durée en mois">
+      <p class="note">Les véhicules électriques bénéficient souvent d'un taux bonifié chez nos partenaires.</p>
+    </div>
+    <div class="res" id="v-res"></div>
+  </div>
+</section>
+
+<!-- ÉQUIPE -->
+<section class="view" id="v-equipe">
+  <h1>Votre équipe PRELIA</h1>
+  <p class="lead">Un conseiller étudie votre dossier, négocie auprès des banques et vous accompagne jusqu'à la signature chez le notaire.</p>
+  <div class="team" id="team"></div>
+  <p class="sample" id="tm-sample">Équipe d'exemple : remplacez noms, rôles et coordonnées depuis l'Espace PRELIA.</p>
+  <div class="calc" style="margin-top:28px">
+    <form class="pan" id="form" novalidate>
+      <h2>Être rappelé par un conseiller</h2>
+      <div class="grid2">
+        <div class="f"><label for="ct-nom">Nom et prénom</label><input id="ct-nom" required autocomplete="name"></div>
+        <div class="f"><label for="ct-tel">Téléphone</label><input id="ct-tel" type="tel" required autocomplete="tel"></div>
+        <div class="f"><label for="ct-mail">E-mail</label><input id="ct-mail" type="email" autocomplete="email"></div>
+        <div class="f"><label for="ct-pj">Projet</label><select id="ct-pj"><option>Prêt immobilier</option><option>Regroupement de crédits</option><option>Prêt consommation</option><option>Prêt auto</option><option>Autre</option></select></div>
+        <div class="f"><label for="ct-cons">Conseiller souhaité</label><select id="ct-cons"></select></div>
+        <div class="f"><label for="ct-cr">Créneau de rappel</label><select id="ct-cr"><option>Matin (9 h – 12 h)</option><option>Midi (12 h – 14 h)</option><option>Après-midi (14 h – 18 h)</option><option>Soir (18 h – 20 h)</option></select></div>
+      </div>
+      <div class="f" style="margin-top:14px"><label for="ct-msg">Message</label><textarea id="ct-msg" rows="6"></textarea></div>
+      <p class="hint" id="ct-err" style="color:var(--err)"></p>
+      <div class="acts"><button type="submit">Préparer ma demande</button><button type="button" class="btn2" id="ct-sim">Joindre ma dernière simulation</button></div>
+    </form>
+    <div class="pan" id="ct-out">
+      <h2>Votre demande</h2>
+      <p class="hint">Remplissez le formulaire : le récapitulatif apparaîtra ici, prêt à être copié ou envoyé par e-mail à votre conseiller.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ACTUALITÉS -->
+<section class="view" id="v-actualites">
+  <h1>Actualités du crédit</h1>
+  <p class="lead">La veille PRELIA sur les taux, la réglementation et le marché, mise à jour deux fois par jour. <span id="nw-maj"></span></p>
+  <div class="chips" id="nw-chips"></div>
+  <div class="news" id="nw-list"></div>
+</section>
+
+<!-- BACK OFFICE -->
+<section class="view" id="v-admin">
+  <h1>Back office PRELIA</h1>
+  <p class="lead">Modifiez les taux, vérifiez le résultat dans les simulateurs, puis cliquez sur « Publier les taux ».</p>
+  <div class="calc">
+    <div>
+      <div class="pan">
+        <h2>Taux immobilier</h2>
+        <div class="f" style="max-width:280px;margin-bottom:12px"><label for="ad-maj">Barème du mois</label><input id="ad-maj" data-b="maj" type="text"></div>
+        <div class="scroll"><table class="adt"><thead><tr><th>Durée</th><th class="n">Taux du marché</th><th class="n">Taux PRELIA</th><th class="n">Écart</th></tr></thead><tbody id="ad-immo"></tbody></table></div>
+        <div class="acts" style="align-items:flex-end">
+          <div class="f" style="width:150px"><label for="ad-ecart">Écart PRELIA</label><input id="ad-ecart" type="number" step="0.05" value="0.25"><span class="u">pt</span></div>
+          <button class="btn2" id="ad-apply">Appliquer à toutes les durées</button>
+        </div>
+      </div>
+      <div class="pan">
+        <h2>Regroupement de crédits</h2>
+        <div class="scroll"><table class="adt"><tbody id="ad-rac"></tbody></table></div>
+      </div>
+      <div class="pan">
+        <h2>Prêt consommation, par montant</h2>
+        <div class="scroll"><table class="adt"><thead><tr><th>Jusqu'à</th><th class="n">Taux du marché</th><th class="n">Taux PRELIA</th></tr></thead><tbody id="ad-conso"></tbody></table></div>
+      </div>
+      <div class="pan">
+        <h2>Prêt auto</h2>
+        <div class="scroll"><table class="adt"><thead><tr><th>Véhicule</th><th class="n">Taux du marché</th><th class="n">Taux PRELIA</th></tr></thead><tbody id="ad-auto"></tbody></table></div>
+      </div>
+      <div class="pan" id="ad-team-pan">
+        <h2>Équipe</h2>
+        <p class="hint">Modifiez une fiche puis cliquez sur « Enregistrer ». L'ordre d'affichage suit le numéro d'ordre.</p>
+        <div id="ad-team"></div>
+        <div class="acts"><button class="btn2" id="tm-add">Ajouter un membre</button><span class="hint" id="tm-msg"></span></div>
+      </div>
+      <div class="pan">
+        <h2>Actualités</h2>
+        <p class="hint">La veille automatique ajoute des articles deux fois par jour. Vous pouvez aussi publier vos propres annonces ou retirer un article.</p>
+        <form id="ad-nf" novalidate>
+          <div class="grid2">
+            <div class="f"><label for="nf-t">Titre</label><input id="nf-t" maxlength="140"></div>
+            <div class="f"><label for="nf-c">Catégorie</label><select id="nf-c"><option>Taux</option><option>Immobilier</option><option>Regroupement</option><option>Consommation</option><option>Auto</option><option>Réglementation</option><option>PRELIA</option></select></div>
+          </div>
+          <div class="f" style="margin-top:12px"><label for="nf-r">Résumé</label><textarea id="nf-r" rows="3" maxlength="700"></textarea></div>
+          <div class="grid2" style="margin-top:12px">
+            <div class="f"><label for="nf-s">Source (facultatif)</label><input id="nf-s" maxlength="60"></div>
+            <div class="f"><label for="nf-u">Lien https (facultatif)</label><input id="nf-u" type="url" maxlength="400"></div>
+          </div>
+          <div class="acts"><button type="submit" id="nf-go">Publier l'actualité</button><span class="hint" id="nf-msg"></span></div>
+        </form>
+        <ul class="adnews" id="ad-news"></ul>
+      </div>
+    </div>
+    <div class="res">
+      <div class="offer">
+        <div class="k">État du barème</div>
+        <h2 style="color:#f4c96c;margin:6px 0 10px" id="ad-state"></h2>
+        <div class="row"><span>Accès</span><b id="ad-acc"></b></div>
+        <div class="row"><span>Dernière publication</span><b id="ad-last"></b></div>
+        <div class="row"><span>Modifications en cours</span><b id="ad-n"></b></div>
+        <div class="acts"><button id="ad-pub">Publier les taux</button><button class="btn2" id="ad-undo" style="color:#fff;border-color:#4f7b87">Annuler</button></div>
+        <p class="hint" id="ad-msg" style="color:#d8e3e6;margin-top:10px"></p>
+      </div>
+      <p class="note">Tant que vous n'avez pas publié, vos changements ne sont visibles que par vous, dans les simulateurs de cette page. Les visiteurs voient les nouveaux taux dès la publication.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LEXIQUE -->
+<section class="view" id="v-lexique">
+  <h1>Lexique bancaire</h1>
+  <p class="lead">Les termes que vous croiserez dans votre offre de prêt, expliqués simplement.</p>
+  <div class="f search"><label for="lx-q">Rechercher un terme</label><input id="lx-q" type="search" placeholder="Ex. TAEG, CRD, IRA"></div>
+  <dl class="lex" id="lex"></dl>
+</section>
+</main>
+<footer class="foot">Simulations indicatives et non contractuelles. Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager. Barème mis à jour chaque mois par PRELIA.</footer>
+
+<script>
+{
+/* ===== BARÈME DU MOIS : à mettre à jour chaque mois ===== */
+let BAREME={
+  maj:"décembre 2026",
+  immo:{10:3.00,15:3.15,20:3.25,25:3.40},      // taux moyens du marché, hors assurance
+  prelia:{10:2.75,15:2.90,20:3.00,25:3.15},    // taux PRELIA négociés
+  rac:{immo:3.90,conso:5.90},                  // regroupement : hypothécaire / consommation
+  conso:[{max:3000,m:6.90,p:6.40},{max:6000,m:5.90,p:5.40},{max:10000,m:5.40,p:4.90},{max:21500,m:4.90,p:4.40},{max:50000,m:4.70,p:4.20},{max:75000,m:4.60,p:4.10},{max:100000,m:4.80,p:4.30}],
+  auto:{neuf:{n:"Neuf",m:4.30,p:3.90},occasion:{n:"Occasion",m:4.90,p:4.40},elec:{n:"Électrique",m:3.90,p:3.40}}
+};
+BAREME.immo={10:3.45,15:3.60,20:3.80,25:3.90};BAREME.prelia={10:3.20,15:3.35,20:3.55,25:3.65};BAREME.rac.immo=4.30;
+let TEAM=[
+  {n:"Camille Martin",r:"Fondatrice, courtière en crédit immobilier",s:"Primo-accédants et investissement locatif",t:"01 84 60 00 01"},
+  {n:"Yanis Bernard",r:"Conseiller regroupement de crédits",s:"Rachat de crédits et trésorerie",t:"01 84 60 00 02"},
+  {n:"Léa Petit",r:"Conseillère crédit consommation et auto",s:"Prêts personnels jusqu'à 100 000 €",t:"01 84 60 00 03"},
+  {n:"Hugo Moreau",r:"Chargé d'assurance emprunteur",s:"Délégation et changement d'assurance",t:"01 84 60 00 04"}
+].map((m,i)=>Object.assign({id:"m"+(i+1),o:i+1,e:"",x:true},m));
+const MAIL="contact@prelia.fr";
+const LEX=[
+["Amortissement","Part de chaque mensualité qui rembourse le capital emprunté. Au début du prêt, elle est faible et les intérêts dominent."],
+["Apport personnel","Somme que vous investissez vous-même dans le projet. Les banques attendent souvent qu'il couvre au moins les frais de notaire et de garantie, soit environ 10 % du prix."],
+["Assurance emprunteur","Garantit le remboursement du prêt en cas de décès, d'invalidité ou d'incapacité. Depuis la loi Lemoine, elle peut être changée à tout moment."],
+["Capacité d'emprunt","Montant maximal que vous pouvez emprunter selon vos revenus, vos charges, la durée et le taux."],
+["Caution","Garantie apportée par un organisme spécialisé (Crédit Logement par exemple) qui rembourse la banque si vous ne pouvez plus payer. Une partie est souvent restituée en fin de prêt."],
+["CRD (capital restant dû)","Somme qu'il vous reste à rembourser sur un crédit, hors intérêts futurs. C'est la base du calcul d'un rachat ou d'un remboursement anticipé."],
+["Délai de réflexion","Pour un prêt immobilier, 10 jours minimum entre la réception de l'offre et son acceptation."],
+["Délai de rétractation","Pour un crédit à la consommation, 14 jours pour revenir sur votre engagement sans justification."],
+["Différé","Période en début de prêt pendant laquelle vous ne remboursez pas le capital (différé partiel) ou rien du tout (différé total)."],
+["Frais de dossier","Frais facturés par la banque pour étudier et mettre en place le prêt, souvent négociables."],
+["Frais de notaire","Droits de mutation et émoluments payés lors de l'achat : environ 7 à 8 % du prix dans l'ancien, 2 à 3 % dans le neuf."],
+["Garantie","Sûreté exigée par la banque : caution, hypothèque ou privilège de prêteur de deniers (PPD)."],
+["HCSF","Haut Conseil de stabilité financière. Il fixe le taux d'endettement maximal à 35 % assurance comprise et la durée maximale à 25 ans (27 ans dans le neuf)."],
+["Hypothèque","Garantie inscrite sur le bien : en cas d'impayés, la banque peut le faire vendre pour se rembourser."],
+["IRA (indemnités de remboursement anticipé)","Pénalités dues en cas de remboursement anticipé d'un prêt immobilier, plafonnées à 6 mois d'intérêts et 3 % du capital remboursé."],
+["Mensualité","Somme versée chaque mois : capital, intérêts et assurance."],
+["Offre de prêt","Document contractuel remis par la banque, détaillant toutes les conditions du crédit."],
+["PTZ (prêt à taux zéro)","Prêt aidé sans intérêts, réservé aux primo-accédants sous conditions de ressources et de zone."],
+["Primo-accédant","Personne qui n'a pas été propriétaire de sa résidence principale au cours des deux dernières années."],
+["Regroupement de crédits","Rachat de plusieurs crédits par un seul prêt, pour une mensualité unique, souvent plus basse mais sur une durée plus longue."],
+["Reste à vivre","Somme qui reste chaque mois une fois toutes les charges de crédit payées. Les banques le regardent autant que le taux d'endettement."],
+["Saut de charge","Montage qui ajuste les mensualités d'un nouveau prêt pour qu'elles s'emboîtent avec un crédit déjà en cours."],
+["Taux d'endettement","Part de vos revenus consacrée au remboursement de vos crédits. Plafond de 35 % selon le HCSF."],
+["Taux d'usure","Taux maximal légal qu'un prêteur peut appliquer, fixé chaque trimestre par la Banque de France."],
+["Taux fixe","Taux qui ne change pas pendant toute la durée du prêt : vos mensualités sont connues d'avance."],
+["Taux nominal","Taux d'intérêt du prêt, hors frais et assurance."],
+["Taux variable","Taux qui évolue selon un indice (Euribor), souvent avec un plafond (cap)."],
+["TAEG","Taux annuel effectif global : coût total du crédit en pourcentage, frais, assurance obligatoire et garanties compris. C'est lui qu'il faut comparer."],
+["Tableau d'amortissement","Échéancier qui détaille, mois par mois, la part de capital, d'intérêts et d'assurance de chaque mensualité."],
+["Courtier","Intermédiaire qui met en concurrence les banques pour obtenir les meilleures conditions de prêt à votre place."]
+];
+
+const DEF={r1:2600,r2:2100,rl:0,ch:250,capp:30000,cass:0.30,cdur:25,prix:280000,etat:"ancien",notpct:7.5,trav:0,gar:1,iapp:30000,iass:0.30,idur:20,pro:"cdi",enf:1,epr:8000,
+  credits:[{t:"Immobilier",m:850,n:180,c:118000},{t:"Auto",m:320,n:32,c:9600},{t:"Personnel",m:210,n:36,c:6900},{t:"Renouvelable",m:120,n:30,c:3100}],treso:0,rfr:4,rdur:180,
+  kmt:25000,kmo:60,kobj:"Travaux",vtyp:"neuf",vpx:32000,vap:5000,vmo:60};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem("prelia")||"{}"))}catch(e){S=Object.assign({},DEF)}
+const save=()=>{try{localStorage.setItem("prelia",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const E=v=>eur.format(Math.round(v||0));
+const P=v=>(v||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" %";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pmt=(C,t,n)=>{const i=t/1200;return n<=0?0:i===0?C/n:C*i/(1-Math.pow(1+i,-n))};
+const capFrom=(M,t,n,a)=>{const i=t/1200;const k=(i===0?1/n:i/(1-Math.pow(1+i,-n)))+a/1200;return M>0?M/k:0};
+const dur=n=>{const y=Math.floor(n/12),m=n%12;return (y?y+" an"+(y>1?"s":""):"")+(y&&m?" ":"")+(m?m+" mois":"")};
+let last="";
+
+document.querySelectorAll(".f .u").forEach(u=>{const i=u.previousElementSibling;if(!i||i.tagName!=="INPUT")return;const w=document.createElement("span");w.className="w";i.before(w);w.append(i,u)});
+
+/* segmented controls */
+const seg=(id,k,opts)=>{$(id).innerHTML=opts.map(([v,l])=>`<label><input type="radio" name="${id}" data-k="${k}" value="${v}"><span>${l}</span></label>`).join("")};
+seg("c-dur","cdur",[[10,"10 ans"],[15,"15 ans"],[20,"20 ans"],[25,"25 ans"]]);
+seg("i-dur","idur",[[10,"10 ans"],[15,"15 ans"],[20,"20 ans"],[25,"25 ans"]]);
+seg("v-typ","vtyp",Object.entries(BAREME.auto).map(([k,o])=>[k,o.n]));
+
+const fill=(except)=>{document.querySelectorAll("[data-k]").forEach(el=>{if(el===except)return;const v=S[el.dataset.k];if(el.type==="radio")el.checked=String(v)===el.value;else el.value=v})};
+
+/* ===== CAPACITÉ ===== */
+const capacite=()=>{
+  const rev=S.r1+S.r2+0.7*S.rl, mmax=Math.max(0,0.35*rev-S.ch), n=S.cdur*12;
+  const tp=BAREME.prelia[S.cdur], tm=BAREME.immo[S.cdur];
+  const cap=capFrom(mmax,tp,n,S.cass), capm=capFrom(mmax,tm,n,S.cass);
+  const bud=(cap+S.capp)/(1+0.075+0.01);
+  $("c-cap").textContent=E(cap);
+  $("c-capm").textContent=cap>capm?`soit ${E(cap-capm)} de plus qu'au taux moyen du marché (${P(tm)})`:"";
+  $("c-mmax").textContent=E(mmax)+" / mois";
+  $("c-tx").textContent=P(tp)+" sur "+S.cdur+" ans";
+  $("c-bud").textContent=E(bud);
+  $("c-rav").textContent=E(rev-S.ch-mmax)+" / mois";
+  const cur=rev?S.ch/rev*100:0, w=v=>Math.min(100,v/50*100);
+  $("c-gauge").innerHTML=`<i style="width:${w(35)}%;background:var(--gl)"></i><i style="width:${w(cur)}%;background:#7fa6b0"></i><div class="lim" style="left:${w(35)}%"><span>35 %</span></div>`;
+  $("c-gauge").setAttribute("aria-label",`Endettement actuel ${cur.toFixed(1)} %, maximum 35 %`);
+  return {rev,cap,bud};
+};
+
+/* ===== IMMOBILIER + ANALYSE ===== */
+const immo=()=>{
+  const n=S.idur*12, tm=BAREME.immo[S.idur], tp=BAREME.prelia[S.idur];
+  const notv=S.prix*S.notpct/100, garv=S.prix*S.gar/100;
+  const C=Math.max(0,S.prix+notv+S.trav+garv-S.iapp);
+  const ass=C*S.iass/1200;
+  const mm=pmt(C,tm,n), mp=pmt(C,tp,n);
+  const cm=mm*n-C, cp=mp*n-C, ca=ass*n;
+  $("i-note").textContent=E(notv);
+  $("i-eco").textContent=E(cm-cp);
+  $("i-ecom").textContent=`sur ${S.idur} ans, soit ${E(mm-mp)} de moins chaque mois`;
+  const mx=Math.max(cm+ca,1);
+  $("i-bars").innerHTML=`<div class="k" style="margin-bottom:4px">Coût total du crédit, intérêts et assurance</div>
+   <div class="bl"><span>Marché ${P(tm)}</span><div class="bt"><i style="width:${(cm+ca)/mx*100}%"></i></div><b>${E(cm+ca)}</b></div>
+   <div class="bl"><span>PRELIA ${P(tp)}</span><div class="bt"><i class="m" style="width:${(cp+ca)/mx*100}%"></i></div><b>${E(cp+ca)}</b></div>`;
+  $("i-mt").textContent=E(C);
+  $("i-ntv").textContent=E(notv);
+  $("i-mm").textContent=E(mm+ass);
+  $("i-mp").textContent=E(mp+ass);
+  $("i-rates").innerHTML=[10,15,20,25].map(d=>`<div class="rate${d==S.idur?" on":""}"><small>${d} ans</small><b>${P(BAREME.immo[d])}</b><em>${P(BAREME.prelia[d])}</em></div>`).join("");
+  last=`Prêt immobilier : bien de ${E(S.prix)} (${S.etat}), frais de notaire ${E(notv)}, apport ${E(S.iapp)}, à financer ${E(C)} sur ${S.idur} ans au taux PRELIA de ${P(tp)}. Mensualité estimée ${E(mp+ass)} assurance comprise. Économie estimée ${E(cm-cp)}.`;
+  return {C,mens:mp+ass};
+};
+const analyse=(cap,im)=>{
+  const rev=cap.rev, end=rev?(S.ch+im.mens)/rev*100:99;
+  const adults=S.r2>0?2:1, rav=rev-S.ch-im.mens, ravmin=adults*700+S.enf*300;
+  const okPro=["cdi","fonc","ind3"].includes(S.pro);
+  const it=[
+    [end<=35,`Taux d'endettement : ${end.toFixed(1).replace(".",",")} %`,end<=35?"Sous le plafond de 35 % fixé par le HCSF.":"Au-dessus de 35 % : allongez la durée, augmentez l'apport ou baissez le prix."],
+    [S.iapp>=S.prix*0.1,`Apport : ${E(S.iapp)}`,S.iapp>=S.prix*0.1?"Il couvre au moins 10 % du prix, ce que les banques attendent.":`Visez ${E(S.prix*0.1)} pour couvrir les frais.`],
+    [rav>=ravmin,`Reste à vivre : ${E(rav)} par mois`,rav>=ravmin?"Confortable pour votre foyer.":`Les banques attendent environ ${E(ravmin)} pour votre foyer.`],
+    [okPro,"Stabilité professionnelle",okPro?"Situation appréciée par les banques.":"Dossier possible mais à défendre : votre conseiller saura le présenter."],
+    [S.epr>=im.mens*3,`Épargne de précaution : ${E(S.epr)}`,S.epr>=im.mens*3?"Au moins 3 mensualités d'avance, un vrai atout.":`Visez au moins ${E(im.mens*3)}, soit 3 mensualités.`],
+    [S.idur<=25,"Durée du prêt : "+S.idur+" ans","Conforme à la règle des 25 ans."]
+  ];
+  const sc=it.filter(x=>x[0]).length, pc=sc/it.length;
+  const col=pc>=5/6?"var(--ok)":pc>=.5?"var(--warn)":"var(--err)";
+  const L=2*Math.PI*34;
+  $("a-ring").innerHTML=`<circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L*pc} ${L}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle" font-family="Marcellus" font-size="20" fill="currentColor">${sc}/${it.length}</text>`;
+  $("a-tit").textContent=pc>=5/6?"Dossier solide":pc>=.5?"Dossier à consolider":"Dossier à retravailler";
+  $("a-sub").textContent=pc>=5/6?"Vos chances d'obtenir le financement sont bonnes.":"Un conseiller PRELIA peut vous aider à renforcer ces points.";
+  $("a-list").innerHTML=it.map(([ok,t,d])=>`<li><span class="dot ${ok?"ok":"wa"}">${ok?"✓":"!"}</span><div><b>${t}</b><small>${d}</small></div></li>`).join("");
+};
+
+/* ===== REGROUPEMENT ===== */
+const crRows=()=>{$("r-tab").tBodies[0].innerHTML=S.credits.map((c,i)=>`<tr>
+  <td><select data-ci="${i}" data-cf="t" aria-label="Type">${["Immobilier","Auto","Personnel","Renouvelable","Travaux","Autre"].map(o=>`<option${o===c.t?" selected":""}>${o}</option>`).join("")}</select></td>
+  <td><input type="number" min="0" data-ci="${i}" data-cf="m" value="${c.m}" aria-label="Mensualité"></td>
+  <td><input type="number" min="0" data-ci="${i}" data-cf="n" value="${c.n}" aria-label="Durée restante en mois"></td>
+  <td><input type="number" min="0" data-ci="${i}" data-cf="c" value="${c.c}" aria-label="Capital restant dû"></td>
+  <td><button class="x" data-del="${i}" aria-label="Supprimer ce crédit">✕</button></td></tr>`).join("")};
+const rachat=(rev)=>{
+  const cr=S.credits, B=cr.reduce((a,c)=>a+(+c.m||0),0), crd=cr.reduce((a,c)=>a+(+c.c||0),0);
+  const before=cr.reduce((a,c)=>a+(+c.m||0)*(+c.n||0),0);
+  const im=cr.filter(c=>c.t==="Immobilier").reduce((a,c)=>a+(+c.c||0),0);
+  const hyp=crd>0&&im/crd>=0.6, t=hyp?BAREME.rac.immo:BAREME.rac.conso, maxN=hyp?300:144;
+  const sl=$("r-dur"); sl.max=maxN; if(S.rdur>maxN)S.rdur=maxN; sl.value=S.rdur;
+  const K=crd*(1+S.rfr/100)+S.treso, a=0.30;
+  const M=n=>pmt(K,t,n)+K*a/1200, Mn=M(S.rdur), after=Mn*S.rdur;
+  $("r-durl").textContent=dur(S.rdur);
+  $("r-gain").textContent=(B-Mn>=0?"":"−")+E(Math.abs(B-Mn))+" / mois";
+  $("r-gainp").textContent=B>0?`Mensualité de ${E(B)} ramenée à ${E(Mn)}, soit ${Math.round((B-Mn)/B*100)} % de moins`:"Ajoutez vos crédits pour lancer le calcul";
+  const mx=Math.max(B,Mn,1);
+  $("r-bars").innerHTML=`<div class="bl"><span>Avant</span><div class="bt"><i style="width:${B/mx*100}%"></i></div><b>${E(B)}</b></div><div class="bl"><span>Après</span><div class="bt"><i class="m" style="width:${Mn/mx*100}%"></i></div><b>${E(Mn)}</b></div>`;
+  $("r-cap").textContent=E(K);
+  $("r-tx").textContent=P(t)+(hyp?" (hypothécaire)":" (consommation)");
+  $("r-end").textContent=rev?`${(B/rev*100).toFixed(0)} % → ${(Mn/rev*100).toFixed(0)} %`:"–";
+  $("r-cout").textContent=`${E(before)} → ${E(after)}`;
+  $("r-warn").textContent=after>before?"Allonger la durée baisse la mensualité mais augmente le coût total. Votre conseiller cherche le meilleur équilibre.":"";
+  const ds=[...new Set([60,84,120,144,180,240,300].filter(d=>d<=maxN).concat(S.rdur))].sort((x,y)=>x-y);
+  $("r-sens").tBodies[0].innerHTML=ds.map(d=>`<tr class="click${d==S.rdur?" sel":""}" data-rd="${d}" tabindex="0"><td>${dur(d)}</td><td class="n">${E(M(d))}</td><td class="n">${E(B-M(d))}</td><td class="n">${E(M(d)*d)}</td></tr>`).join("");
+  last=`Regroupement : ${cr.length} crédits, ${E(B)} par mois, capital restant dû ${E(crd)}. Nouveau prêt de ${E(K)} sur ${dur(S.rdur)} à ${P(t)} : ${E(Mn)} par mois, gain de ${E(B-Mn)} par mois.`;
+};
+
+/* ===== CONSO & AUTO ===== */
+const offer=(C,tm,tp,n,label)=>{
+  const mm=pmt(C,tm,n), mp=pmt(C,tp,n), cp=mp*n-C, cm=mm*n-C, sh=C>0?C/(mp*n)*100:100;
+  return `<div class="offer"><div class="k">Votre mensualité avec PRELIA</div><div class="big">${E(mp)}</div><div class="k">pendant ${dur(n)} · TAEG ${P(tp)}</div>
+  <div class="stk"><i style="width:${sh}%;background:#7fa6b0"></i><i style="width:${100-sh}%;background:var(--gl)"></i></div>
+  <div class="leg"><span style="--c:#7fa6b0">Capital ${E(C)}</span><span style="--c:#e5ba5d">Intérêts ${E(cp)}</span></div>
+  <div style="margin-top:14px" class="row"><span>${label}</span><b>${E(C)}</b></div>
+  <div class="row"><span>Mensualité au taux du marché (${P(tm)})</span><b>${E(mm)}</b></div>
+  <div class="row"><span>Coût total du crédit PRELIA</span><b>${E(cp)}</b></div>
+  <div class="row"><span>Économie potentielle avec PRELIA</span><b class="gain">${E(cm-cp)}</b></div></div>
+  <div class="acts"><a class="btn" href="#equipe" data-pj="${label.includes("véhicule")?"Prêt auto":"Prêt consommation"}">Demander cette offre</a></div>
+  <p class="note">Exemple indicatif hors assurance facultative. Taux selon barème ${BAREME.maj}, sous réserve d'acceptation du dossier.</p>`;
+};
+const conso=()=>{
+  S.kmt=Math.min(100000,Math.max(1000,S.kmt||1000));
+  const tr=BAREME.conso.find(x=>S.kmt<=x.max)||BAREME.conso.at(-1);
+  $("k-res").innerHTML=offer(S.kmt,tr.m,tr.p,S.kmo,"Montant emprunté");
+  let lo=0;$("k-bar").tBodies[0].innerHTML=BAREME.conso.map(x=>{const r=`<tr${x===tr?' class="sel"':""}><td>${E(lo+1)} à ${E(x.max)}</td><td class="n">${P(x.m)}</td><td class="n">${P(x.p)}</td></tr>`;lo=x.max;return r}).join("");
+  if(location.hash==="#conso")last=`Prêt consommation (${S.kobj}) : ${E(S.kmt)} sur ${S.kmo} mois au TAEG PRELIA de ${P(tr.p)}, mensualité ${E(pmt(S.kmt,tr.p,S.kmo))}.`;
+};
+const auto=()=>{
+  const b=BAREME.auto[S.vtyp]||BAREME.auto.neuf, C=Math.max(0,S.vpx-S.vap);
+  $("v-res").innerHTML=offer(C,b.m,b.p,S.vmo,"Montant financé du véhicule");
+  if(location.hash==="#auto")last=`Prêt auto (${b.n}) : véhicule de ${E(S.vpx)}, apport ${E(S.vap)}, ${E(C)} sur ${S.vmo} mois au TAEG PRELIA de ${P(b.p)}, mensualité ${E(pmt(C,b.p,S.vmo))}.`;
+};
+
+/* ===== ÉQUIPE & CONTACT ===== */
+const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2);
+const teamRender=()=>{
+$("tm-sample").hidden=!TEAM.some(m=>m.x);
+$("team").innerHTML=TEAM.map((m,i)=>`<div class="mem"><div class="av" aria-hidden="true">${esc(ini(m.n||"?"))}</div><div><h3>${esc(m.n)}</h3><p>${esc(m.r)}</p>${m.s?`<p>${esc(m.s)}</p>`:""}${m.t?`<p class="tel">${esc(m.t)}</p>`:""}${m.e?`<p class="tel">${esc(m.e)}</p>`:""}<button class="btn2" data-pick="${i}">Contacter</button></div></div>`).join("")+
+  `<div class="mem"><div class="av" style="background:var(--gl);color:#003543" aria-hidden="true">P</div><div><h3>Accueil PRELIA</h3><p>Du lundi au vendredi, 9 h – 19 h</p><p class="tel">01 84 60 00 00</p><p class="tel">${MAIL}</p></div></div>`;
+const cur=$("ct-cons").value;$("ct-cons").innerHTML=`<option>Peu importe</option>`+TEAM.map(m=>`<option>${esc(m.n)}</option>`).join("");if(TEAM.some(m=>m.n===cur))$("ct-cons").value=cur;
+};teamRender();
+$("form").addEventListener("submit",e=>{e.preventDefault();
+  const v=id=>$(id).value.trim();
+  if(!v("ct-nom")||!v("ct-tel")){$("ct-err").textContent="Indiquez au moins votre nom et votre téléphone.";return}
+  $("ct-err").textContent="";
+  const txt=`Demande de rappel PRELIA\nNom : ${v("ct-nom")}\nTéléphone : ${v("ct-tel")}\nE-mail : ${v("ct-mail")||"non renseigné"}\nProjet : ${v("ct-pj")}\nConseiller : ${v("ct-cons")}\nCréneau : ${v("ct-cr")}\n\n${v("ct-msg")}`;
+  const out=$("ct-out");
+  out.innerHTML=`<h2>Votre demande est prête</h2><p class="hint">Copiez-la ou ouvrez votre messagerie pour l'envoyer à <b>${MAIL}</b>. Vous pouvez aussi nous appeler au 01 84 60 00 00.</p><div class="recap"></div><div class="acts"><button id="ct-copy">Copier la demande</button><a class="btn btn2" id="ct-mailto">Ouvrir ma messagerie</a></div><p class="hint" id="ct-ok"></p>`;
+  out.querySelector(".recap").textContent=txt;
+  $("ct-mailto").href=`mailto:${MAIL}?subject=${encodeURIComponent("Demande de rappel – "+v("ct-pj"))}&body=${encodeURIComponent(txt)}`;
+  $("ct-copy").onclick=()=>navigator.clipboard.writeText(txt).then(()=>$("ct-ok").textContent="Demande copiée.",()=>$("ct-ok").textContent="Copie impossible ici : sélectionnez le texte ci-dessus.");
+});
+$("ct-sim").onclick=()=>{const m=$("ct-msg");if(last&&!m.value.includes(last))m.value=(m.value?m.value+"\n\n":"")+last;m.focus()};
+
+/* ===== LEXIQUE ===== */
+const lex=q=>{q=(q||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const n=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const L=LEX.filter(([t,d])=>!q||n(t+" "+d).includes(q)).sort((a,b)=>a[0].localeCompare(b[0],"fr"));
+  $("lex").innerHTML=L.length?L.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join(""):`<dd>Aucun terme ne correspond. Posez la question à votre conseiller.</dd>`};
+$("lx-q").addEventListener("input",e=>lex(e.target.value));
+
+/* ===== RENDU & ÉVÉNEMENTS ===== */
+const render=()=>{$("maj").textContent="Barème du mois : "+BAREME.maj+" · indicatif";const c=capacite();const im=immo();analyse(c,im);rachat(c.rev);conso();auto();save()};
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.ci!==undefined){const c=S.credits[+el.dataset.ci];c[el.dataset.cf]=el.dataset.cf==="t"?el.value:+el.value;render();return}
+  const k=el.dataset.k;if(!k)return;
+  S[k]=(el.type==="number"||el.type==="range"||el.type==="radio"&&!isNaN(+el.value))?+el.value:el.value;
+  if(k==="etat")S.notpct=S.etat==="neuf"?2.5:7.5;
+  fill(el);render();
+});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-del],[data-pick],[data-rd],[data-pj]");if(!t)return;
+  if(t.dataset.del!==undefined){S.credits.splice(+t.dataset.del,1);crRows();render()}
+  else if(t.dataset.pick!==undefined){$("ct-cons").value=TEAM[+t.dataset.pick].n;$("form").scrollIntoView({behavior:"smooth"});$("ct-nom").focus({preventScroll:true})}
+  else if(t.dataset.rd!==undefined){S.rdur=+t.dataset.rd;render()}
+  else if(t.dataset.pj){$("ct-pj").value=t.dataset.pj;const m=$("ct-msg");if(last&&!m.value.includes(last))m.value=last}
+});
+document.addEventListener("keydown",e=>{const t=e.target.closest("[data-rd]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.rdur=+t.dataset.rd;render()}});
+$("r-add").onclick=()=>{S.credits.push({t:"Personnel",m:150,n:24,c:3400});crRows();render()};
+$("i-notr").onclick=e=>{e.preventDefault();S.notpct=S.etat==="neuf"?2.5:7.5;fill();render()};
+$("c-go").onclick=()=>{const c=capacite();S.prix=Math.max(0,Math.floor(c.bud/1000)*1000);S.iapp=S.capp;S.idur=S.cdur;S.iass=S.cass;fill();render();location.hash="#immobilier"};
+$("i-contact").onclick=()=>{$("ct-pj").value="Prêt immobilier";immo();$("ct-msg").value=last;location.hash="#equipe";setTimeout(()=>$("form").scrollIntoView({behavior:"smooth"}),60)};
+
+const VIEWS=["capacite","immobilier","regroupement","conso","auto","actualites","equipe","lexique"];
+const route=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"capacite";
+  VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("#tabs a").forEach(a=>{const on=a.getAttribute("href")==="#"+v;a.classList.toggle("on",on);if(on){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"nearest"})}else a.removeAttribute("aria-current")});
+  render();if(VIEWS.includes(h))window.scrollTo(0,0)};
+window.addEventListener("hashchange",route);
+/* ===== BARÈME PUBLIÉ, ACTUALITÉS, BACK OFFICE ===== */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const num=v=>{const n=Number(v);return isFinite(n)?Math.round(n*100)/100:0};
+const clean=b=>{const d=clone(DEF_B);if(!b||typeof b!=="object")return d;
+  if(typeof b.maj==="string")d.maj=b.maj.slice(0,40);
+  for(const k of ["10","15","20","25"]){if(b.immo&&b.immo[k]!=null)d.immo[k]=num(b.immo[k]);if(b.prelia&&b.prelia[k]!=null)d.prelia[k]=num(b.prelia[k])}
+  if(b.rac){d.rac.immo=num(b.rac.immo??d.rac.immo);d.rac.conso=num(b.rac.conso??d.rac.conso)}
+  if(Array.isArray(b.conso)&&b.conso.length)d.conso=b.conso.slice(0,12).map(x=>({max:num(x.max),m:num(x.m),p:num(x.p)})).sort((a,c)=>a.max-c.max);
+  if(b.auto)for(const k of Object.keys(d.auto))if(b.auto[k]){d.auto[k].m=num(b.auto[k].m);d.auto[k].p=num(b.auto[k].p)}
+  if(typeof b.updatedAt==="string")d.updatedAt=b.updatedAt;
+  return d};
+const DEF_B=clone(BAREME);
+let PUB=clone(BAREME), D=null, DB=null, CAN=false, NEWS=[], NEWS_SRC="", CAT="Toutes";
+const getP=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+const setP=(o,p,v)=>{const ks=p.split(".");const l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
+const fr=d=>{const t=new Date(d.length===10?d+"T12:00:00":d);return isNaN(t)?"":t.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})};
+const today=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const applyPub=b=>{PUB=clean(b);if(!D){BAREME=clone(PUB);adBuild()}render();adState()};
+
+/* actualités */
+const CATS=["Toutes","Taux","Immobilier","Regroupement","Consommation","Auto","Réglementation","PRELIA"];
+const okUrl=u=>typeof u==="string"&&/^https:\/\//.test(u);
+const normN=x=>({id:String(x.id||""),date:String(x.date||"").slice(0,25),cat:CATS.includes(x.cat)?x.cat:"Immobilier",titre:String(x.titre||"").slice(0,200),resume:String(x.resume||"").slice(0,1200),source:String(x.source||"").slice(0,80),url:okUrl(x.url)?x.url:"",origine:String(x.origine||"")});
+const news=()=>{
+  $("nw-chips").innerHTML=CATS.map(c=>`<button type="button" class="${c===CAT?"on":""}" data-cat="${esc(c)}" aria-pressed="${c===CAT}">${esc(c)}</button>`).join("");
+  const L=NEWS.filter(n=>CAT==="Toutes"||n.cat===CAT);
+  $("nw-list").innerHTML=L.length?L.map((n,i)=>`<article class="art${i===0&&CAT==="Toutes"?" une":""}"><div class="meta"><span class="tag">${esc(n.cat)}</span><span>${esc(fr(n.date))}</span></div><h2>${esc(n.titre)}</h2><p>${esc(n.resume)}</p>${n.url?`<a class="src" href="${esc(n.url)}" target="_blank" rel="noopener">Lire la source${n.source?" : "+esc(n.source):""}</a>`:n.source?`<span class="src">Source : ${esc(n.source)}</span>`:""}</article>`).join(""):`<p class="hint">Aucune actualité dans cette catégorie pour le moment.</p>`;
+  $("ad-news").innerHTML=NEWS.slice(0,40).map(n=>`<li><div><b>${esc(n.titre)}</b><small>${esc(fr(n.date))} · ${esc(n.cat)}${n.origine?" · "+esc(n.origine):""}</small></div>${CAN&&NEWS_SRC==="db"?`<button class="x" data-ndel="${esc(n.id)}" aria-label="Retirer cette actualité">✕</button>`:""}</li>`).join("");
+};
+const setNews=(arr,src)=>{NEWS=arr.map(normN).filter(n=>n.titre).sort((a,b)=>b.date.localeCompare(a.date));NEWS_SRC=src;news()};
+
+/* back office : tableaux */
+const inp=(path,dis)=>`<div class="step"><button type="button" data-st="${path}" data-d="-0.05" aria-label="Baisser de 0,05" ${dis}>−</button><input type="number" step="0.05" min="0" max="25" data-b="${path}" aria-label="${path}" ${dis}><button type="button" data-st="${path}" data-d="0.05" aria-label="Monter de 0,05" ${dis}>+</button></div>`;
+const adBuild=()=>{const b=D||BAREME, dis=CAN?"":"disabled";
+  $("ad-immo").innerHTML=["10","15","20","25"].map(k=>`<tr><td>${k} ans</td><td class="n">${inp("immo."+k,dis)}</td><td class="n">${inp("prelia."+k,dis)}</td><td class="n diff" id="df-${k}"></td></tr>`).join("");
+  $("ad-rac").innerHTML=`<tr><td>Hypothécaire (immobilier majoritaire)</td><td class="n">${inp("rac.immo",dis)}</td></tr><tr><td>Consommation</td><td class="n">${inp("rac.conso",dis)}</td></tr>`;
+  $("ad-conso").innerHTML=b.conso.map((x,i)=>`<tr><td>${E(x.max)}</td><td class="n">${inp("conso."+i+".m",dis)}</td><td class="n">${inp("conso."+i+".p",dis)}</td></tr>`).join("");
+  $("ad-auto").innerHTML=Object.entries(b.auto).map(([k,o])=>`<tr><td>${esc(o.n)}</td><td class="n">${inp("auto."+k+".m",dis)}</td><td class="n">${inp("auto."+k+".p",dis)}</td></tr>`).join("");
+  $("ad-maj").disabled=!CAN;["ad-ecart","ad-apply"].forEach(i=>$(i).disabled=!CAN);
+  adFill()};
+const adFill=(except)=>{const b=D||BAREME;document.querySelectorAll("[data-b]").forEach(el=>{if(el!==except)el.value=getP(b,el.dataset.b)});
+  ["10","15","20","25"].forEach(k=>{const c=$("df-"+k);if(c)c.textContent="−"+P(b.immo[k]-b.prelia[k]).replace(" %"," pt")})};
+const nChg=()=>{if(!D)return 0;let n=0;const walk=(a,b)=>{if(typeof a!=="object"||a===null){if(a!==b)n++;return}for(const k in a)walk(a[k],b?.[k])};walk(D,PUB);return n};
+const adState=()=>{const n=nChg();
+  $("ad-state").textContent=n?"Brouillon non publié":"Barème publié";
+  $("ad-n").textContent=n?n+" taux":"aucune";
+  $("ad-last").textContent=PUB.updatedAt?fr(PUB.updatedAt):"barème de départ";
+  $("ad-acc").textContent=DB?(CAN?"Modification autorisée":"Lecture seule"):"Connexion requise";
+  $("ad-pub").disabled=!CAN||!n;$("ad-undo").disabled=!n;
+  if(!CAN&&!$("ad-msg").textContent)$("ad-msg").textContent=DB?"Seuls le propriétaire et les éditeurs de cette page peuvent publier des taux.":"Ouvrez cette page connecté à votre compte Claude, en tant que propriétaire ou éditeur, pour modifier les taux.";};
+const draft=(path,v)=>{if(!D)D=clone(PUB);setP(D,path,v);BAREME=clone(D);render();adState()};
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset.b===undefined)return;e.stopImmediatePropagation();
+  draft(el.dataset.b,el.dataset.b==="maj"?el.value.slice(0,40):num(el.value));adFill(el)},true);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-st],[data-cat],[data-ndel]");if(!t)return;
+  if(t.dataset.st){const p=t.dataset.st;draft(p,Math.max(0,num(getP(D||PUB,p)+Number(t.dataset.d))));adFill()}
+  else if(t.dataset.cat){CAT=t.dataset.cat;news()}
+  else if(t.dataset.ndel&&DB){t.disabled=true;DB.doc("news/"+t.dataset.ndel).delete().catch(()=>{t.disabled=false;$("nf-msg").textContent="Suppression impossible pour le moment."})}
+});
+$("ad-apply").onclick=()=>{const g=num($("ad-ecart").value);if(!D)D=clone(PUB);["10","15","20","25"].forEach(k=>D.prelia[k]=num(Math.max(0,D.immo[k]-g)));BAREME=clone(D);adFill();render();adState()};
+$("ad-undo").onclick=()=>{D=null;BAREME=clone(PUB);adFill();render();adState();$("ad-msg").textContent="Modifications annulées."};
+$("ad-pub").onclick=async()=>{if(!DB||!D)return;const b=$("ad-pub");b.disabled=true;$("ad-msg").textContent="Publication…";
+  const out=clean(D);out.updatedAt=new Date().toISOString();
+  try{await DB.doc("config/bareme").set(out);PUB=out;D=null;BAREME=clone(PUB);$("ad-msg").textContent="Taux publiés. Les simulateurs utilisent le nouveau barème.";}
+  catch(err){$("ad-msg").textContent=err&&err.code==="invalid_argument"?"Vous n'avez pas le droit de modifier les taux.":"Publication impossible pour le moment, réessayez.";}
+  adState()};
+$("ad-nf").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim();
+  if(!DB||!CAN){$("nf-msg").textContent="Connectez-vous en tant qu'éditeur pour publier.";return}
+  if(!v("nf-t")||!v("nf-r")){$("nf-msg").textContent="Indiquez un titre et un résumé.";return}
+  if(v("nf-u")&&!okUrl(v("nf-u"))){$("nf-msg").textContent="Le lien doit commencer par https://";return}
+  const id=today()+"-prelia-"+Math.random().toString(36).slice(2,8);
+  $("nf-go").disabled=true;
+  try{await DB.doc("news/"+id).set({id,date:today(),cat:v("nf-c"),titre:v("nf-t"),resume:v("nf-r"),source:v("nf-s")||"PRELIA",url:v("nf-u"),origine:"PRELIA"});
+    ["nf-t","nf-r","nf-s","nf-u"].forEach(i=>$(i).value="");$("nf-msg").textContent="Actualité publiée."}
+  catch(err){$("nf-msg").textContent="Publication impossible pour le moment."}
+  $("nf-go").disabled=false});
+
+/* équipe : back office */
+const normT=(x,id)=>({id:String(id||x.id||""),n:String(x.n||"").slice(0,80),r:String(x.r||"").slice(0,120),s:String(x.s||"").slice(0,160),t:String(x.t||"").slice(0,30),e:String(x.e||"").slice(0,120),o:num(x.o),x:!!x.x});
+const setTeam=arr=>{const L=arr.map(x=>normT(x)).filter(m=>m.n).sort((a,b)=>a.o-b.o);if(L.length){TEAM=L;teamRender();teamAdmin()}};
+const tf=(m,k,l,type,max)=>`<div class="f"><label for="tm-${k}-${esc(m.id)}">${l}</label><input id="tm-${k}-${esc(m.id)}" data-tk="${k}" type="${type}" maxlength="${max}" value="${esc(m[k]??"")}" ${CAN?"":"disabled"}></div>`;
+const teamAdmin=()=>{const box=$("ad-team");if(box.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  box.innerHTML=TEAM.map(m=>`<div class="tm" data-tid="${esc(m.id)}"><div class="grid2">${tf(m,"n","Nom et prénom","text",80)}${tf(m,"r","Rôle","text",120)}${tf(m,"s","Spécialité","text",160)}${tf(m,"t","Téléphone","tel",30)}${tf(m,"e","E-mail","email",120)}${tf(m,"o","Ordre d'affichage","number",3)}</div><div class="acts"><button type="button" data-tsave ${CAN?"":"disabled"}>Enregistrer</button><button type="button" class="btn2" data-tdel ${CAN?"":"disabled"}>Supprimer</button></div></div>`).join("");
+  $("tm-add").disabled=!CAN};
+const tmMsg=t=>$("tm-msg").textContent=t;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-tsave],[data-tdel]");if(!b)return;
+  const card=b.closest("[data-tid]"),id=card.dataset.tid;
+  if(!DB||!CAN){tmMsg("Connectez-vous en tant qu'éditeur pour modifier l'équipe.");return}
+  b.disabled=true;
+  try{
+    if(b.dataset.tsave!==undefined){const m={};card.querySelectorAll("[data-tk]").forEach(i=>m[i.dataset.tk]=i.dataset.tk==="o"?num(i.value):i.value.trim());
+      if(!m.n){tmMsg("Le nom est obligatoire.");b.disabled=false;return}
+      await DB.doc("team/"+id).set(normT(Object.assign(m,{x:false}),id));tmMsg("Fiche enregistrée.")}
+    else{if(TEAM.length<=1){tmMsg("Gardez au moins un membre dans l'équipe.");b.disabled=false;return}
+      await DB.doc("team/"+id).delete();TEAM=TEAM.filter(m=>m.id!==id);teamRender();teamAdmin();tmMsg("Membre supprimé.")}
+  }catch(err){tmMsg("Enregistrement impossible pour le moment.")}
+  b.disabled=false});
+$("tm-add").onclick=()=>{const id="m"+Date.now().toString(36);TEAM.push({id,n:"Nouveau membre",r:"",s:"",t:"",e:"",o:TEAM.length+1,x:false});teamRender();teamAdmin();tmMsg("Complétez la fiche puis cliquez sur Enregistrer.");const i=$("tm-n-"+id);if(i){i.focus();i.select()}};
+
+/* chargement : fichiers publiés, puis base PRELIA si disponible */
+fetch("equipe.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.items))setTeam(j.items)}).catch(()=>{});
+fetch("bareme.json").then(r=>r.ok?r.json():null).then(b=>{if(b&&(!PUB.updatedAt||(b.updatedAt&&b.updatedAt>PUB.updatedAt)))applyPub(b)}).catch(()=>{});
+fetch("actualites.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&NEWS_SRC!=="db"){setNews(j.items||[],"file");if(j.maj)$("nw-maj").textContent="Dernière mise à jour : "+fr(j.maj)+"."}}).catch(()=>{});
+(async()=>{try{
+  const [db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
+  if(!db){adState();return}
+  DB=db;CAN=!!(user&&(await user.canEdit()));adBuild();adState();news();
+  db.doc("config/bareme").onSnapshot(s=>{if(s.exists)applyPub(s.data())},()=>{});
+  teamAdmin();db.collection("team").onSnapshot(s=>{if(s.size)setTeam(s.docs.map(d=>Object.assign({},d.data(),{id:d.id})))},()=>{});
+  db.collection("news").orderBy("date","desc").limit(60).onSnapshot(s=>{if(!s.empty||!s.metadata.fromCache)if(s.size)setNews(s.docs.map(d=>Object.assign({id:d.id},d.data())),"db")},()=>{});
+}catch(e){adState()}})();
+
+adBuild();adState();news();teamAdmin();
+crRows();fill();lex("");route();
+}
+</script>
+</body>
+</html>

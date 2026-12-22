@@ -1,0 +1,75 @@
+{
+ "maj": "2026-12-22T18:45:00+01:00",
+ "items": [
+  {
+   "id": "2026-12-21-budget-conseil-constitutionnel",
+   "date": "2026-12-21",
+   "cat": "Réglementation",
+   "titre": "Budget 2027 et nouveau PTZ : le Conseil constitutionnel saisi",
+   "resume": "Le Conseil constitutionnel a enregistré le 21 décembre plusieurs recours contre la loi de finances pour 2027, adoptée le 18 décembre. La loi, qui contient la réforme du prêt à taux zéro, ne peut pas être promulguée avant sa décision. D'ici là, les règles actuelles du PTZ restent applicables : si votre projet dépend du nouveau dispositif, attendez la publication au Journal officiel avant de vous engager.",
+   "source": "LégiFiscal",
+   "url": "https://www.legifiscal.fr/actualites-fiscales/4801-loi-finances-2027-6-saisines-conseil-constitutionnel-indemnites-rupture-premiere-ligne.html",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-12-20-pretto-taux-decembre",
+   "date": "2026-12-20",
+   "cat": "Taux",
+   "titre": "Crédit immobilier : les taux montent encore en décembre, mais moins vite",
+   "resume": "Selon le baromètre de Pretto mis à jour le 20 décembre, les taux moyens atteignent 3,59 % sur 15 ans, 3,80 % sur 20 ans et 3,91 % sur 25 ans. La hausse se poursuit mais ralentit. Pour un emprunteur, un bon dossier et la mise en concurrence des banques restent le meilleur levier.",
+   "source": "Pretto",
+   "url": "https://www.pretto.fr/taux-immobilier/historique-taux-immobilier/2026/analyse-taux-immobilier-decembre-2026/",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-12-19-meilleurtaux-usure",
+   "date": "2026-12-19",
+   "cat": "Réglementation",
+   "titre": "Taux d'usure : une hausse limitée attendue au 1er janvier",
+   "resume": "Meilleurtaux estime que le taux d'usure ne progresserait que d'environ 20 points de base au 1er janvier, alors que les taux pratiqués montent. Les dossiers avec une assurance emprunteur chère peuvent se retrouver au-dessus du plafond : changer d'assurance peut débloquer un financement.",
+   "source": "Meilleurtaux",
+   "url": "https://www.meilleurtaux.com/credit-immobilier/info-des-taux/",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-12-21-ptz-budget-2027",
+   "date": "2026-12-19",
+   "cat": "Immobilier",
+   "titre": "Budget 2027 : le prêt à taux zéro s'ouvre aux jeunes et aux parents",
+   "resume": "Le budget 2027, définitivement adopté le 18 décembre et encore à promulguer, prolonge le PTZ jusqu'à fin 2030. Il l'ouvre aux moins de 35 ans qui achètent dans l'ancien, pour les offres de prêt émises à partir du 1er avril 2027, et crée un PTZ « parentalité » pour les ménages qui attendent un enfant ou ont un enfant de moins de 3 ans, même déjà propriétaires. Les conditions exactes seront fixées par les textes officiels : parlez-en à votre conseiller avant de signer.",
+   "source": "Meilleurtaux",
+   "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2026-decembre/budget-2027-le-ptz-setend-aux-jeunes-et-aux-parents.html",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-12-17-bce-hausse-taux",
+   "date": "2026-12-17",
+   "cat": "Taux",
+   "titre": "La BCE relève ses taux directeurs de 0,25 point, effet au 23 décembre",
+   "resume": "La Banque centrale européenne a relevé le 17 décembre ses trois taux directeurs de 25 points de base. À compter du 23 décembre, le taux de la facilité de dépôt passe à 2,75 %, celui des opérations principales de refinancement à 2,90 % et celui du prêt marginal à 3,15 %. Un crédit à taux fixe déjà signé n'est pas concerné ; pour un nouveau projet, cette hausse peut peser sur les taux proposés par les banques.",
+   "source": "Boursorama",
+   "url": "https://www.boursorama.com/bourse/actualites/bce-les-taux-directeurs-releves-de-25-points-de-base-f59dbf9a3a2e1e08fa5d73b1afe17fe6",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-11-meilleurtaux-fin-2026",
+   "date": "2026-11-28",
+   "cat": "Immobilier",
+   "titre": "Fin 2026 : les taux immobiliers poursuivent leur remontée",
+   "resume": "Meilleurtaux observe que les taux du crédit immobilier continuent de grimper en fin d'année. Les écarts entre banques se creusent selon les profils, ce qui renforce l'intérêt de comparer plusieurs offres avant de s'engager.",
+   "source": "Meilleurtaux",
+   "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2026-novembre/credit-immobilier-les-taux-continuent-de-grimper-fin-2026.html",
+   "origine": "Veille automatique"
+  },
+  {
+   "id": "2026-11-20-ccd2-100k",
+   "date": "2026-11-20",
+   "cat": "Consommation",
+   "titre": "Crédit à la consommation : le plafond passe à 100 000 €",
+   "resume": "Depuis le 20 novembre 2026, la directive (UE) 2023/2225, transposée par l'ordonnance n° 2025-880 du 3 septembre 2025, s'applique. Le crédit à la consommation couvre désormais les prêts jusqu'à 100 000 € (contre 75 000 €), avec une étude de solvabilité renforcée et la fin de plusieurs exemptions, comme les crédits de moins de 200 €. Les contrats signés avant cette date restent soumis aux anciennes règles.",
+   "source": "Éditions Francis Lefebvre",
+   "url": "https://www.efl.fr/actualite/transposition-directive-ue-2023-credits-aux-consommateurs_f8f4d7f43-883a-4b4d-8add-8b3750d6970a",
+   "origine": "Veille automatique"
+  }
+ ]
+}
